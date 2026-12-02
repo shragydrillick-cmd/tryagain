@@ -457,6 +457,11 @@ body.menuopen .menushade { opacity: 1; pointer-events: auto; }
 #packPanel .packscroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
 #packPanel .packfindbar { flex: none; position: static; margin: 0 -12px; padding: 12px 12px 8px; background: var(--bg); border-top: 1px solid var(--line); }
 #packPanel .packfindbar .shopline { grid-column: 1 / -1; }
+/* an order's own page: a whole page under the bar; the title and Back stay put, only the details scroll below them */
+#orderPage { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+#orderPage > .detailbox { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+#orderPage .detailhead { position: static; flex: none; }
+#orderPage .opbody { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); }
 .packfindbar { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 4px; background: var(--card); margin-top: 12px; }
 .packfindbar .btn { padding: 14px 8px; font-size: 16px; }
 .packscreen { position: fixed; inset: 0; z-index: 56; background: var(--bg); display: flex; flex-direction: column; }
@@ -3757,7 +3762,7 @@ function openOrderPage(number) {
   const act = (label, fn, cls = "btn secondary") => h("button", { class: cls, type: "button", onclick: fn }, label);
   el.replaceChildren(h("div", { class: "detailbox" },
     h("div", { class: "detailhead" }, h("h2", { style: "flex:1;margin:0" }, `Order #${n}`), h("button", { class: "btn small", type: "button", onclick: close }, "Back")),
-    h("div", { class: "aobadges" }, h("span", { class: "stbadge " + st.cls }, st.text), due ? h("span", { class: "stbadge " + due.cls }, due.text) : null),
+    h("div", { class: "opbody" }, h("div", { class: "aobadges" }, h("span", { class: "stbadge " + st.cls }, st.text), due ? h("span", { class: "stbadge " + due.cls }, due.text) : null),
     h("p", null, h("b", null, o.customer || "—"), h("br"), [o.address, `${o.city || ""} ${o.zip || ""}`.trim()].filter(Boolean).join(", "),
       h("br"), h("span", { class: "small muted" }, [o.delivery && o.delivery.title, o.created ? "ordered " + fmtWhen(o.created) : "", plural(units, "item")].filter(Boolean).join(" · "))),
     h("div", { class: "dlist" }, o.items.map(it => h("div", { class: "drow static" },
@@ -3774,7 +3779,8 @@ function openOrderPage(number) {
       o.delivery && o.delivery.type === "shipping" ? null : act("Driver label", async () => { if (stationOnline() && await sendToStation("label", full)) toast(`Label sent to ${station.doc.name}.`); else driverLabelPdf(full); }),
       onList(n) ? null : stage.has(n) ? act("Take out of your list", () => { stage.delete(n); keepStage(); openOrderPage(n); if (ao) drawAddOrders(); })
         : act("Add to your list", () => { stage.set(n, { ...o, units }); keepStage(); openOrderPage(n); if (ao) drawAddOrders(); toast(`#${n} added to your list.`); }),
-      o.shopifyUrl ? act("Open in Shopify", () => window.open(o.shopifyUrl, "_blank")) : null)));
+      o.shopifyUrl ? act("Open in Shopify", () => window.open(o.shopifyUrl, "_blank")) : null))));
+  el.querySelector(".opbody").scrollTop = 0;
 }
 function sortNumbers(orders) {
   const m = new Map();
@@ -3965,7 +3971,7 @@ function setupSideMenu() {
   const panel = h("nav", { id: "sideMenu", class: "sidemenu", "aria-label": "Menu" });
   const header = document.querySelector("header.top");
   header.prepend(btn); document.body.append(shade, panel); document.body.classList.add("withmenu");
-  const headH = () => document.documentElement.style.setProperty("--headh", Math.round(header.getBoundingClientRect().height + header.offsetTop) + "px");
+  const headH = () => document.documentElement.style.setProperty("--headh", Math.max(0, Math.round(header.getBoundingClientRect().bottom)) + "px"); // where the bar ends on screen (not counting how far the page is scrolled)
   headH(); window.addEventListener("resize", headH); try { new ResizeObserver(headH).observe(header); } catch (e) {}
   let open = false, pinned = false, leaveT = null;
   const draw = () => {
