@@ -449,7 +449,14 @@ body.menuopen .menushade { opacity: 1; pointer-events: auto; }
 .stagebox { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .stagelist { display: grid; gap: 4px; margin-top: 6px; max-height: 160px; overflow-y: auto; }
 .addtiles.one .addtile { padding: 18px; }
-#packPanel { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+/* Packing: the top (title, counts) and the bottom (Scan / Find, Shopify) stay put; only the orders scroll, in between */
+#packPanel { display: flex; flex-direction: column; overflow: hidden; padding-bottom: env(safe-area-inset-bottom, 0px); }
+#packPanel > .detailbox { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; }
+#packPanel .packtop { flex: none; }
+#packPanel .packtop .detailhead { position: static; }
+#packPanel .packscroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+#packPanel .packfindbar { flex: none; position: static; margin: 0 -12px; padding: 12px 12px 8px; background: var(--bg); border-top: 1px solid var(--line); }
+#packPanel .packfindbar .shopline { grid-column: 1 / -1; }
 .packfindbar { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 4px; background: var(--card); margin-top: 12px; }
 .packfindbar .btn { padding: 14px 8px; font-size: 16px; }
 .packscreen { position: fixed; inset: 0; z-index: 56; background: var(--bg); display: flex; flex-direction: column; }
@@ -2672,7 +2679,7 @@ function drawPacking() {
     h("button", { class: "btn", type: "button", onclick: scanAnOrder }, "Scan an order"),
     h("button", { class: "btn secondary", type: "button", onclick: openFind }, "Find an order"),
     shopLine()) : null;
-  if (!plan) { el.replaceChildren(h("div", { class: "detailbox" }, head, h("p", { class: "muted" }, "No orders yet. Orders show up here as soon as all their items are sorted onto their pile."), findBar)); return; }
+  if (!plan) { el.replaceChildren(h("div", { class: "detailbox" }, h("div", { class: "packtop" }, head, h("p", { class: "muted" }, "No orders yet. Orders show up here as soon as all their items are sorted onto their pile.")), h("div", { class: "packscroll" }), findBar)); return; }
   const ready = plan.orders.filter(o => !packed.has(o.raw) && orderReady(o.label));
   const done = plan.orders.filter(o => packed.has(o.raw)).sort((a, b) => packed.get(a.raw) - packed.get(b.raw));
   const waiting = plan.orders.filter(o => !packed.has(o.raw) && !orderReady(o.label));
@@ -2685,13 +2692,13 @@ function drawPacking() {
     u.barcode ? h("div", { class: "dbarcode small" }, u.barcode) : null, u.sku ? h("div", { class: "icode" }, `SKU ${u.sku}`) : null,
     h("div", { class: "small" }, `Bin ${boxLabel(u)}`)))) : null;
   const toggle = o => () => { packOpen.has(o.raw) ? packOpen.delete(o.raw) : packOpen.add(o.raw); drawPacking(); };
-  el.replaceChildren(h("div", { class: "detailbox" }, head,
+  el.replaceChildren(h("div", { class: "detailbox" }, h("div", { class: "packtop" }, head,
     h("p", { class: "small muted", style: "margin-top:0" }, syncOn()
       ? "Orders come up here as soon as every item is on its pile, on any linked phone. Pack it, then tap Packed."
       : "Orders come up here as soon as every item is on its pile. Pack it, then tap Packed. (Link the devices in Settings → More to watch this on another phone.)"),
     h("div", { class: "packsum" }, `Ready to pack: ${ready.length} · Still being picked or sorted: ${waiting.length} · Packed: ${done.length} of ${plan.orders.length}`),
-    ready.length ? null : h("div", { class: "drow static", style: "justify-content:center" }, waiting.length ? "Nothing ready yet. Orders appear here when they're complete." : "Everything is packed."),
-    h("div", { class: "dlist" },
+    ready.length ? null : h("div", { class: "drow static", style: "justify-content:center;margin-bottom:8px" }, waiting.length ? "Nothing ready yet. Orders appear here when they're complete." : "Everything is packed.")),
+    h("div", { class: "dlist packscroll" },
       ready.map(o => h("div", { class: "drow static st-green packcard" + (fresh.includes(o) ? " fresh" : "") },
         h("span", { class: "pile big" }, o.label),
         h("div", { style: "flex:1;min-width:0;cursor:pointer", onclick: toggle(o) }, h("b", null, `Order #${o.raw}`),

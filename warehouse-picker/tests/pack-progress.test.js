@@ -37,6 +37,11 @@ let bad = 0; const ok = (l, c, x = '') => { if (!c) bad++; console.log(`${c ? 'o
   // the order's page: each item's status
   await p.evaluate(n => openOrderPage(n), n);
   ok("the order's page shows each item's status (Sorted)", /Sorted/.test(await p.innerText('#orderPage')));
+  // the Packing screen: the top and the bottom (Scan / Find) stay put, only the orders scroll between them
+  const lay = await p.evaluate(() => { closeOverlays(); openPacking(); const q = s => document.querySelector(s).getBoundingClientRect(); const L = document.querySelector('#packPanel .packscroll');
+    const r = { barBottom: q('#packPanel .packfindbar').bottom, h: innerHeight, listTop: q('#packPanel .packscroll').top, topBottom: q('#packPanel .packtop').bottom, listBottom: q('#packPanel .packscroll').bottom, barTop: q('#packPanel .packfindbar').top,
+      panelScrolls: getComputedStyle(document.getElementById('packPanel')).overflowY, listScrolls: getComputedStyle(L).overflowY }; closePacking(); return r; });
+  ok('Packing: Scan / Find fixed at the very bottom, the list only between the top and the bottom', Math.abs(lay.barBottom - lay.h) < 2 && Math.abs(lay.listTop - lay.topBottom) < 2 && Math.abs(lay.listBottom - lay.barTop) < 2 && lay.panelScrolls === 'hidden' && lay.listScrolls === 'auto', JSON.stringify(lay));
   ok('no page errors', !errs.length, errs.join(' / '));
   console.log(bad ? `${bad} FAILED` : 'all ok'); await b.close(); process.exit(bad ? 1 : 0);
 })();
