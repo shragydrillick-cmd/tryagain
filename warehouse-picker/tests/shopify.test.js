@@ -40,6 +40,8 @@ app.post("/fake/:shop/admin/oauth/access_token", (req, res) => {
 });
 app.post("/fake/:shop/admin/api/:v/graphql.json", (req, res) => {
   if (req.get("x-shopify-access-token") !== "shpat_" + req.params.shop) return res.status(401).end();
+  if (/order\(id: \$id\) \{ tags \}/.test(req.body.query)) return res.json({ data: { order: { tags: (fake.tags || []).filter(t => t.id === req.body.variables.id).flatMap(t => t.tags).concat(["2:05 PM", "vip"]) } } });
+  if (/tagsRemove/.test(req.body.query)) { (fake.removed = fake.removed || []).push(req.body.variables); return res.json({ data: { tagsRemove: { userErrors: [] } } }); }
   if (/tagsAdd/.test(req.body.query)) { fake.tags.push(req.body.variables); return res.json({ data: { tagsAdd: { userErrors: [] } } }); }
   if (/partnerDevelopment/.test(req.body.query)) return res.json({ data: { shop: { currencyCode: "USD", plan: { partnerDevelopment: fake.dev !== false } },
     products: { nodes: [{ title: "Fleece blanket", variants: { nodes: [{ id: "gid://shopify/ProductVariant/1", title: "Blue" }, { id: "gid://shopify/ProductVariant/2", title: "Gray" }] } }] } } });
@@ -139,6 +141,13 @@ const server = app.listen(8766);
     const r = ordersLoading() && aoOrders().length === 0; [shop.orders, shop.status, shop.busy] = keep; return r; }));
   ok("Pack: the Packed tag went on the order in Shopify, one tag (no comma: Shopify splits tags at commas)", fake.tags.length === 1 && fake.tags[0].id === "gid://shopify/Order/5501" && /^Packed \d\d\/\d\d\/\d{4} \d{1,2}:\d\d (AM|PM)$/.test(fake.tags[0].tags[0]) && !fake.tags[0].tags[0].includes(","), JSON.stringify(fake.tags));
   ok("…and the order shows as packed here", await a.evaluate(() => !!findPackOrder("1001").packedAt));
+  // Undo: the Packed tag comes off in Shopify too (with the stray time part of an old two-part tag), and it stays unpacked
+  await a.evaluate(() => { const so = shop.orders.find(o => o.number === "1001"); so.packedTag = fake_tag(); function fake_tag() { return (so.tags || []).find(t => /^Packed/.test(t)) || "Packed 11/24/2026"; } setPacked("1001", false); });
+  await a.waitForTimeout(1200);
+  const rm = fake.removed && fake.removed[0];
+  ok("Undo: the Packed tag (and an old stray time tag) removed in Shopify; the order isn't packed any more", rm && rm.id === "gid://shopify/Order/5501" && rm.tags.some(t => /^Packed /.test(t)) && rm.tags.includes("2:05 PM") && !rm.tags.includes("vip")
+    && await a.evaluate(() => orderStage({ number: "1001" }).key !== "packed"), JSON.stringify(fake.removed || []));
+  await a.evaluate(async () => { startPack(findPackOrder("1001"), true); pk.o.items.forEach((it, i) => pk.got.set(i, it.qty)); drawPack(); await packAction("pack"); closePack(); });
   // a UPS order with no print station: its Shopify page opens here (to buy the label); no driver label
   await a.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u || "(blank)"); return { closed: false, close() {}, document: { title: "", body: {} }, location: {} }; }; });
   await a.evaluate(async () => { startPack(findPackOrder("1002"), true); pk.o.items.forEach((it, i) => pk.got.set(i, it.qty)); drawPack(); await packAction("both"); });

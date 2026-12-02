@@ -221,6 +221,23 @@ async function route(req, res) {
     if (err) throw new Problem(502, "Shopify: " + err);
     return res.json({ ok: true });
   }
+  // Undo packed: the order's Packed tags come off in Shopify (also older ones, and the stray time part of a tag that
+  // had a comma, like "2:05 PM")
+  if (path === "/unpacked") {
+    const who = await caller(req, false); await dailyGuard("shopifyPacked", 5000);
+    const key = await storeKey(who.company);
+    const id = String(body.id || "");
+    if (!/^gid:\/\/shopify\/Order\/\d+$/.test(id)) throw new Problem(400, "Which order?");
+    const q = await graphql(key, `query($id: ID!) { order(id: $id) { tags } }`, { id });
+    if (q.errors) throw new Problem(502, "Shopify: " + q.errors[0].message);
+    const tags = ((q.data.order || {}).tags || []).filter(t => /^packed\b/i.test(t) || /^\d{1,2}:\d{2} ?(AM|PM)$/i.test(t));
+    if (tags.length) {
+      const d = await graphql(key, `mutation($id: ID!, $tags: [String!]!) { tagsRemove(id: $id, tags: $tags) { userErrors { message } } }`, { id, tags });
+      const err = d.errors ? d.errors[0].message : d.data.tagsRemove.userErrors.length ? d.data.tagsRemove.userErrors[0].message : "";
+      if (err) throw new Problem(502, "Shopify: " + err);
+    }
+    return res.json({ ok: true, removed: tags });
+  }
   // practice orders in a development (test) store only: real orders made straight in the store, paid, no checkout or tax
   if (path === "/testorders") {
     const who = await caller(req, true); await dailyGuard("shopifyTestOrders", 100);

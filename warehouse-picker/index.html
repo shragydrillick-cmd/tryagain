@@ -449,6 +449,7 @@ body.menuopen .menushade { opacity: 1; pointer-events: auto; }
 .stagebox { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .stagelist { display: grid; gap: 4px; margin-top: 6px; max-height: 160px; overflow-y: auto; }
 .addtiles.one .addtile { padding: 18px; }
+#packPanel { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
 .packfindbar { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 0 4px; background: var(--card); margin-top: 12px; }
 .packfindbar .btn { padding: 14px 8px; font-size: 16px; }
 .packscreen { position: fixed; inset: 0; z-index: 56; background: var(--bg); display: flex; flex-direction: column; }
@@ -2639,6 +2640,9 @@ function setPacked(raw, on) {
   if (on) packed.set(raw, Date.now());
   else { // undone: everywhere it was marked
     packed.delete(raw); const n = String(raw); delete shop.packed[n]; keepShopPacked();
+    const so = shop.orders && shop.orders.find(x => String(x.number) === n);
+    if (so) { so.packed = false; so.packedTag = ""; so.tags = (so.tags || []).filter(t => !/^packed\b/i.test(t));
+      if (so.id) shopifyApi("unpacked", { id: so.id }).catch(e => toast(`Undone here, but Shopify kept its Packed tag: ${e.message}`)); }
     if (TEST_FEATURES) { const s = practiceStore().orders.find(x => x.number === n); if (s && s.packedAt) { s.packedAt = null; savePracticeStore(); } }
   }
   saveList(); drawPacking();
@@ -2697,7 +2701,7 @@ function drawPacking() {
       done.map(o => h("div", { class: "drow static st-grey" },
         h("span", { class: "pile" }, o.label),
         h("div", { style: "flex:1;min-width:0;cursor:pointer", onclick: toggle(o) }, h("b", null, `Order #${o.raw}`),
-          h("div", { class: "small" }, `${o.units} item${o.units === 1 ? "" : "s"} · Packed ${new Date(packed.get(o.raw)).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`), items(o)),
+          h("div", { class: "small" }, `${o.units} item${o.units === 1 ? "" : "s"} · Packed ${packedWhen(packed.get(o.raw))}`), items(o)),
         h("span", { class: "stbadge st-grey" }, "Packed"),
         h("button", { class: "link small", type: "button", onclick: () => setPacked(o.raw, false) }, "Undo")))), findBar));
 }
@@ -2772,6 +2776,12 @@ function packedTagTime(tag) {
   const m = /^Packed (\d{1,2})\/(\d{1,2})\/(\d{4})(?:,? (\d{1,2}):(\d{2}) ?(AM|PM)?)?/i.exec(String(tag || "")); if (!m) return null;
   let hh = Number(m[4] || 0); if (m[6]) hh = (hh % 12) + (/pm/i.test(m[6]) ? 12 : 0);
   return new Date(Number(m[3]), Number(m[1]) - 1, Number(m[2]), hh, Number(m[5] || 0)).getTime();
+}
+/** When it was packed, in words: the time today, else the day and time; just the day when only the date is known. */
+function packedWhen(t) {
+  const d = new Date(t);
+  if (d.getHours() === 0 && d.getMinutes() === 0) return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  return startOfDay(t) === startOfDay(Date.now()) ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }) : fmtWhen(t);
 }
 const orderKey = c => String(c || "").trim().replace(/^order\s*/i, "").replace(/^#/, "").replace(/\s+/g, "").toUpperCase();
 const findPackOrder = code => { const k = orderKey(code); return k ? allPackOrders().find(o => orderKey(o.number) === k) || null : null; };
@@ -3343,7 +3353,7 @@ async function shopifyApi(path, body) {
 /** Is a store connected, and its open orders (at most once a minute unless asked). */
 async function refreshShopify(force) {
   if (!TEST_FEATURES || !acct || !acct.company || !fb.auth || !fb.auth.currentUser || shop.busy) return;
-  if (!force && Date.now() - shop.at < 60e3) return;
+  if (!force && shop.orders && Date.now() - shop.at < 60e3) return; // none in hand: always fetch
   shop.busy = true; shop.err = "";
   try {
     shop.status = await shopifyApi("status");
@@ -3603,7 +3613,7 @@ function orderStage(o) {
   if (so.fulfilled) return { key: "fulfilled", cls: "st-grey", text: "Fulfilled" };
   const po = plan && plan.orders.find(x => String(x.raw) === n);
   const pt = (po && packed.get(po.raw)) || shop.packed[n] || (o.source === "store" && packedTime({ ...o, source: "store" })) || packedTagTime(so.packedTag || o.packedTag) || ((so.packed || o.packed) ? -1 : 0);
-  if (pt) return { key: "packed", cls: "st-grey", text: pt > 0 ? `Packed ${fmtWhen(pt)}` : "Packed" };
+  if (pt) return { key: "packed", cls: "st-grey", text: pt > 0 ? `Packed ${packedWhen(pt)}` : "Packed" };
   if (po) {
     const lines = plan.unpack.filter(u => u.label === po.label), units = lines.reduce((a, u) => a + u.qty, 0);
     const sorted = lines.reduce((a, u) => a + (unpackDone.has(u.step) ? u.qty : Math.min(u.qty, placed.get(u.step) || 0)), 0);
