@@ -51,7 +51,7 @@ let bad = 0; const ok = (l, c, x = '') => { if (!c) bad++; console.log(`${c ? 'o
   await p.evaluate(n => { const po = plan.orders.find(x => String(x.raw) === n); plan.unpack.filter(u => u.label === po.label).forEach(u => unpackDone.add(u.step)); }, o0.number);
   ok('status: all sorted → Ready to pack', await st() === 'Sorted, ready to pack');
   await p.evaluate(n => packed.set(plan.orders.find(x => String(x.raw) === n).raw, Date.now()), o0.number);
-  ok('status: packed → Packed with its time', /^Packed \w{3} \d+, \d+:\d\d/.test(await st()), await st());
+  ok('status: packed → Packed with its time (today: just the time)', /^Packed (\w{3} \d+, )?\d+:\d\d/.test(await st()), await st());
   // the List page: counts; its orders and items with where they're up to; take things off
   await p.evaluate(() => { stage.clear(); aoOrders().slice(0, 4).forEach(o => stage.set(o.number, o)); runStage('pick'); });
   await p.waitForTimeout(300); await p.click('.fsheet button:text-is("Cancel")').catch(() => {});
