@@ -2875,11 +2875,39 @@ const phoneLike = () => {
   } catch (e) { return false; }
 };
 const setScanMode = m => { try { localStorage.setItem(SCAN_MODE_KEY, m); } catch (e) {} };
+/* what's been scanned on the packing screen is kept (leaving and coming back carries on), and each item scanned there
+   counts as sorted on the list (it's on its order's pile) */
+const PACK_PROG_KEY = "pick-and-sort-pack-progress-v1";
+const packProg = (() => { try { return JSON.parse(localStorage.getItem(PACK_PROG_KEY) || "{}"); } catch (e) { return {}; } })();
+function keepPackProg() {
+  if (!pk) return;
+  packProg[pk.o.number] = { paper: pk.paper, got: [...pk.got], at: Date.now() };
+  const keys = Object.keys(packProg).sort((a, b) => packProg[b].at - packProg[a].at); keys.slice(200).forEach(k => delete packProg[k]);
+  try { localStorage.setItem(PACK_PROG_KEY, JSON.stringify(packProg)); } catch (e) {}
+}
+/** The list's lines for one item of an order (matched by barcode, SKU, or name and details). */
+function linesOfItem(number, it) {
+  if (!plan) return [];
+  return plan.unpack.filter(u => String(u.raw) === String(number) && ((it.barcode && u.barcode && scanKey(u.barcode) === scanKey(it.barcode)) || (it.sku && u.sku && scanKey(u.sku) === scanKey(it.sku))
+    || ((u.name === it.name || itemName(u) === it.name) && (u.details || "") === (it.details || ""))));
+}
+/** How many of an item are already on its order's pile (sorted) on the list. */
+const sortedOfItem = (number, it) => Math.min(it.qty, linesOfItem(number, it).reduce((a, u) => a + (unpackDone.has(u.step) ? u.qty : Math.min(u.qty, placed.get(u.step) || 0)), 0));
+/** One more of an item checked on the packing screen: one more sorted on the list. */
+function sortOneOnList(number, it) {
+  const u = linesOfItem(number, it).find(x => leftOf(x) > 0); if (!u) return;
+  const n = (placed.get(u.step) || 0) + 1; placed.set(u.step, n); if (n >= u.qty) unpackDone.add(u.step);
+  saveListSoon();
+}
 function startPack(o, paperDone) {
   if (!o) return;
   if (pk && pk.stop) pk.stop();
   const old = $("packScreen"); if (old) old.remove(); // a fresh screen (and camera) for each order
-  pk = { o, paper: !!paperDone, got: new Map(), cam: phoneLike(), msg: paperDone ? { kind: "ok", text: `Order #${o.number}: the sheet is confirmed. Scan each item.` } : null };
+  const saved = packProg[o.number] || {};
+  const got = new Map(saved.got || []);
+  const paper = !!paperDone || !!saved.paper;
+  pk = { o, paper, got, cam: phoneLike(), msg: paperDone ? { kind: "ok", text: `Order #${o.number}: the sheet is confirmed. Scan each item.` } : saved.paper ? { kind: "ok", text: "Carrying on where you were: the green ones are already checked." } : null };
+  if (o.items.every((it, i) => (got.get(i) || 0) >= it.qty) && paper) pk.msg = { kind: "good", text: "Everything is here." };
   drawPack(); if (pk.cam) startPackCamera();
 }
 /* A barcode scanner (on a computer, instead of the phone's camera) types the code very fast and presses Enter.
@@ -2968,7 +2996,7 @@ function packScan(code) {
   if (!pk) return;
   const k = scanKey(code), ok = orderKey(code);
   // the order sheet (its barcode is the order number)
-  if (ok === orderKey(pk.o.number)) { if (!pk.paper) { pk.paper = true; beep(true); pk.msg = { kind: "ok", text: "Sheet confirmed. Now scan each item." }; } else pk.msg = { kind: "ok", text: "That's this order's sheet: already confirmed." }; return drawPack(); }
+  if (ok === orderKey(pk.o.number)) { if (!pk.paper) { pk.paper = true; beep(true); pk.msg = { kind: "ok", text: "Sheet confirmed. Now scan each item." }; keepPackProg(); } else pk.msg = { kind: "ok", text: "That's this order's sheet: already confirmed." }; return drawPack(); }
   const other = findPackOrder(code);
   if (other && other.number !== pk.o.number && !pk.o.items.some(it => scanKey(it.barcode) === k || scanKey(it.sku) === k)) {
     beep(false); pk.msg = { kind: "bad", text: `That's the sheet for order #${other.number}, not #${pk.o.number}.`, other }; return drawPack();
@@ -2979,6 +3007,8 @@ function packScan(code) {
   if (i >= 0) {
     pk.got.set(i, (pk.got.get(i) || 0) + 1); beep(true);
     const it = pk.o.items[i], n = pk.got.get(i);
+    if (n > sortedOfItem(pk.o.number, it)) sortOneOnList(pk.o.number, it); // on its pile: sorted on the list too
+    keepPackProg();
     pk.msg = { kind: "ok", text: `${it.name}${it.details ? " · " + it.details : ""}: ${n} of ${it.qty}` };
     if (packDone()) { pk.msg = { kind: "good", text: "Everything is here." }; if (pk.stop) pk.stop(); }
     return drawPack();
@@ -3048,7 +3078,7 @@ function drawPack() {
     devicesOn() ? h("div", { class: "small muted", style: "margin:2px 0 6px" }, "Labels go to: ", h("b", null, station.id ? `${(station.doc && station.doc.name) || "print station"}${stationOnline() ? " (online)" : " (offline)"}` : "this device"), " · ",
       h("button", { class: "link small", type: "button", onclick: () => openDevices() }, "Change")) : null,
     h("div", { class: "packstep" + (pk.paper ? " ok" : "") }, pk.paper ? "Order sheet: confirmed" : "1. Scan the order sheet (barcode at the top right)",
-      pk.paper ? null : h("button", { class: "link small", type: "button", style: "margin-left:8px", onclick: () => { pk.paper = true; pk.msg = { kind: "ok", text: "Sheet confirmed by hand. Scan each item." }; drawPack(); } }, "Can't scan it? Confirm by hand")),
+      pk.paper ? null : h("button", { class: "link small", type: "button", style: "margin-left:8px", onclick: () => { pk.paper = true; pk.msg = { kind: "ok", text: "Sheet confirmed by hand. Scan each item." }; keepPackProg(); drawPack(); } }, "Can't scan it? Confirm by hand")),
     pk.msg ? h("div", { class: "packmsg " + pk.msg.kind }, pk.msg.text,
       pk.msg.other ? h("button", { class: "btn small", type: "button", style: "margin-left:8px", onclick: () => startPack(pk.msg.other, true) }, `Open #${pk.msg.other.number}`) : null) : null,
     done ? null : h("div", { class: "row packtype" }, typed, h("button", { class: "btn small", type: "button", onclick: () => { if (typed.value.trim()) { const v = typed.value.trim(); typed.value = ""; packScan(v); } } }, "OK")),
@@ -3727,7 +3757,9 @@ function openOrderPage(number) {
       h("b", { style: "min-width:36px" }, `${it.qty}×`),
       h("div", { style: "flex:1;min-width:0" }, h("b", null, it.name), it.details ? h("span", { class: "small" }, ` · ${it.details}`) : null,
         h("div", { class: "icode" }, [it.sku && "SKU " + it.sku, it.barcode].filter(Boolean).join("  "))),
-      h("span", { class: "binno" + (binOf(it) ? "" : " empty") }, binOf(it) || "no bin")))),
+      h("div", { style: "display:flex;flex-direction:column;align-items:flex-end;gap:4px" },
+        h("span", { class: "binno" + (binOf(it) ? "" : " empty") }, binOf(it) || "no bin"),
+        (() => { const ls = onList(n) ? linesOfItem(n, it) : []; if (!ls.length) return null; const st2 = lineStage(ls[0]); return h("span", { class: "stbadge " + st2.cls }, st2.text); })())))),
     h("button", { class: "btn secondary", type: "button", style: "width:100%;margin-top:14px", onclick: e => { const m = el.querySelector(".orderacts"); m.hidden = !m.hidden; e.currentTarget.textContent = m.hidden ? "Actions ▾" : "Actions ▴"; } }, "Actions ▾"),
     h("div", { class: "orderacts", hidden: true },
       act("Pack it now", () => { close(); startPack(findPackOrder(n) || full, false); }),
