@@ -40,14 +40,15 @@
     <div class="grid">
       <label>Leave Lakewood at<input id="start" type="time" value="15:30"></label>
       <label>Leave the hotel for home at<input id="leaveHotel" type="time" value="00:00"></label>
-      <label>Hotel name<input id="hotelName" type="text" placeholder="e.g. the W Hoboken"></label>
+      <label>Hotel name<input id="hotelName" type="text" placeholder="W Hoboken"></label>
       <label>Hotel address (for map links)<input id="hotelAddr" type="text" placeholder="Street address, Hoboken NJ"></label>
     </div>
     <h3>How we're getting around in the city</h3>
     <div id="modes" class="seg" role="radiogroup"></div>
     <p class="hint" id="modeNote"></p>
+    <ul id="modeCmp" class="facts"></ul>
     <h3>Live location</h3>
-    <p class="hint">Turn this on and the page shows how far you are from the next stop and moves the ETA to match. It stays on this phone only.</p>
+    <p class="hint">Location is on by default. Once you tap "We're leaving", the ETA to the next stop is worked out from where your phone actually is, using typical traffic for that hour. Tap "Live traffic" on any trip to see real traffic in Google Maps. Your location stays on this phone. On a laptop you can ignore this.</p>
     <button id="gpsBtn" class="btn">Use my location</button>
     <p id="gpsMsg" class="hint"></p>
     <h3>Start over</h3>
