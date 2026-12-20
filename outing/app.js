@@ -8,7 +8,7 @@ const at = (hhmm, nextDayIfEarly) => {
   return nextDayIfEarly && h < 6 ? d + 1440 * MIN : d;
 };
 
-const HOBOKEN = { lat: 40.7440, lng: -74.0324 };
+const HOBOKEN = { lat: 40.7393, lng: -74.0277 }; // W Hoboken, 225 River St
 
 // Each stop has options; the chosen option supplies place, hours and links.
 const STOPS = [
@@ -18,66 +18,77 @@ const STOPS = [
       facts: ['Take the GSP North to the Turnpike.', 'Bring the LV appointment and ticket confirmations.'] }] },
   { id: 'hotel', name: 'Hotel check-in', dur: 15, on: true, hotel: true, opts: [
     { id: 'hotel', label: 'Hotel', addr: 'Hoboken, NJ', ...HOBOKEN,
-      wiki: ['Hoboken,_New_Jersey'],
+      wiki: ['W_Hoboken'],
       facts: ['Drop bags. If you go by Uber, leave the car parked here for the night.', 'Ask for a fridge in the room if you might bring food back.'] }] },
   { id: 'pier', name: 'Pier A Park: sunset and skyline', dur: 20, on: false, opts: [
     { id: 'pier', label: 'Pier A Park', addr: 'Pier A Park, Hoboken, NJ', lat: 40.7375, lng: -74.0270,
       wiki: ['Pier_A_Park', 'Hudson_River_Waterfront_Walkway', 'Hoboken,_New_Jersey'],
       facts: ['Sunset is 4:32 PM. The sky stays lit until about 5:03.', 'Only worth it if you reach Hoboken by about 4:45. Turn it on if you leave by 2:45.', 'It is also lovely at night: you can do it when you get back to the hotel instead.'] }] },
   { id: 'lv', name: 'Louis Vuitton', dur: 45, on: true, opts: [
-    { id: 'hy', label: 'Hudson Yards', addr: '20 Hudson Yards, New York, NY', lat: 40.7536, lng: -74.0010, closes: '20:00',
+    { id: 'hy', label: 'Hudson Yards',
+      gain: 'Same mall as Edge, so no travel between them. Closest to the Lincoln Tunnel.', cap: 'The Shops at Hudson Yards (LV is inside)',  addr: '20 Hudson Yards, New York, NY', lat: 40.7536, lng: -74.0010, closes: '20:00',
       wiki: ['Hudson_Yards_(development)', 'Hudson_Yards,_Manhattan', 'Louis_Vuitton'],
       facts: ['Plaza level of the Hudson Yards mall. Open until 8 PM Monday.', 'Full store: bags, shoes, clothes and accessories for men and women.', 'Same building as Edge, so it pairs perfectly with that deck.'],
       links: [['Book an appointment', 'https://www.google.com/search?q=Louis+Vuitton+New+York+Hudson+Yards+book+appointment']] },
-    { id: '57', label: 'Fifth Ave & 57th', addr: '6 E 57th St, New York, NY', lat: 40.7628, lng: -73.9741, closes: '20:00',
+    { id: '57', label: 'Fifth Ave & 57th',
+      gain: 'The classic Fifth Ave store, near the tree, Saks and Top of the Rock. Farther from the tunnel.', cap: 'Fifth Avenue (sample photo, not the store)',  addr: '6 E 57th St, New York, NY', lat: 40.7628, lng: -73.9741, closes: '20:00',
       wiki: ['Louis_Vuitton', 'Fifth_Avenue'],
       facts: ['The big Fifth Avenue store, open 10 AM to 8 PM Monday.', 'Tiffany and Bergdorf windows are right there.', 'About 8 blocks from the Saks light show and Top of the Rock.'],
       links: [['Book an appointment', 'https://www.google.com/search?q=Louis+Vuitton+New+York+5th+Avenue+book+appointment']] }] },
   { id: 'obs', name: 'Observation deck', dur: 45, on: true, opts: [
-    { id: 'edge', label: 'Edge', addr: '30 Hudson Yards, New York, NY', lat: 40.7539, lng: -74.0013, closes: '23:00',
+    { id: 'edge', label: 'Edge',
+      gain: 'Highest outdoor deck, with a glass floor. No travel if LV is at Hudson Yards. Windy and cold.',  addr: '30 Hudson Yards, New York, NY', lat: 40.7539, lng: -74.0013, closes: '23:00',
       wiki: ['Edge_(Hudson_Yards)', '30_Hudson_Yards'],
       facts: ['1,100 ft outdoor deck with a glass floor. Enter from the 4th floor of the mall.', 'Get a Flex or Priority ticket so a late LV visit can\'t cost you your slot.', 'Allow 45 min: about 10–15 of that is security and the elevator.'],
       links: [['Buy tickets', 'https://www.edgenyc.com/']] },
-    { id: 'totr', label: 'Top of the Rock', addr: '30 Rockefeller Plaza, New York, NY', lat: 40.7593, lng: -73.9794, closes: '23:10',
+    { id: 'totr', label: 'Top of the Rock',
+      gain: 'Best view of the Empire State Building and Central Park. Steps from the tree and Saks.',  addr: '30 Rockefeller Plaza, New York, NY', lat: 40.7593, lng: -73.9794, closes: '23:10',
       wiki: ['Top_of_the_Rock', '30_Rockefeller_Plaza'],
       facts: ['Best view of the Empire State Building and Central Park.', 'Enter on 50th St between 5th and 6th. Last entry 11:10 PM.', 'Right next to the tree and the Saks light show.'],
       links: [['Buy tickets', 'https://www.rockefellercenter.com/attractions/top-of-the-rock-observation-deck/']] },
-    { id: 'summit', label: 'Summit One Vanderbilt', addr: '45 E 42nd St, New York, NY', lat: 40.7528, lng: -73.9787, closes: '23:00',
+    { id: 'summit', label: 'Summit One Vanderbilt',
+      gain: 'Mostly indoors and warm, with mirror rooms. By Grand Central, a bit off the route.',  addr: '45 E 42nd St, New York, NY', lat: 40.7528, lng: -73.9787, closes: '23:00',
       wiki: ['One_Vanderbilt'],
       facts: ['Mirror rooms and glass ledges, next to Grand Central.', 'Mostly indoors, so it\'s the warm option.', 'Check Monday hours when you book.'],
       links: [['Buy tickets', 'https://summitov.com/']] },
-    { id: 'esb', label: 'Empire State Building', addr: '20 W 34th St, New York, NY', lat: 40.7484, lng: -73.9857, closes: '23:59',
+    { id: 'esb', label: 'Empire State Building',
+      gain: 'The classic. Right by the 34th St dinner spots, but you don\'t see the ESB itself in the view.',  addr: '20 W 34th St, New York, NY', lat: 40.7484, lng: -73.9857, closes: '23:59',
       wiki: ['Empire_State_Building'],
       facts: ['The classic. Open late; check holiday-week hours when you book.', 'Two blocks from Bravo and Tiberias, so dinner is right after.'],
       links: [['Buy tickets', 'https://www.esbnyc.com/']] }] },
   { id: 'saks', name: 'Saks light show and the tree', dur: 20, on: true, opts: [
     { id: 'saks', label: 'Saks + Rockefeller tree', addr: 'Channel Gardens, Rockefeller Center, New York, NY', lat: 40.7587, lng: -73.9787, closes: '23:00',
-      wiki: ['Rockefeller_Center_Christmas_Tree', 'Saks_Fifth_Avenue_flagship_store', 'Rockefeller_Center'],
+      wiki: ['Saks_snowflakes'],
       facts: ['Free. The light show plays to music every 10 minutes from 5 to 11 PM and lasts 3–4 minutes.', 'Best view: the Channel Gardens, facing Saks across Fifth Ave.', 'Cartier\'s mansion at 52nd St is on the way.'] }] },
   { id: 'times', name: 'Walk around Times Square', dur: 30, on: true, opts: [
     { id: 'ts', label: 'Times Square', addr: 'Times Square, New York, NY', lat: 40.7580, lng: -73.9855,
       wiki: ['Times_Square'],
       facts: ['Packed this week. Keep bags close.', 'Don\'t order a car from inside the square: walk to a side street first.', 'Running late? Shorten this one. It\'s the only stop with no closing time.'] }] },
   { id: 'food', name: 'Pick up dinner (kosher dairy)', dur: 15, on: true, opts: [
-    { id: 'bravo', label: 'Bravo Kosher Pizza', addr: '378 5th Ave, New York, NY', lat: 40.7493, lng: -73.9843, closes: '22:00', phone: '212-268-4499',
+    { id: 'bravo', label: 'Bravo Kosher Pizza',
+      gain: 'Real New York slice shop. Closes at 10 PM.', cap: 'Sample photo, not this shop',  addr: '378 5th Ave, New York, NY', lat: 40.7493, lng: -73.9843, closes: '22:00', phone: '212-268-4499',
       wiki: ['New_York–style_pizza', 'Pizza'],
       facts: ['Pizza vibes: a classic New York slice shop.', 'OK certified, Cholov Yisroel; mashgiach on site.', 'Open 11 AM–10 PM Monday. Little seating. Once closed early at the mashgiach\'s call, so phone first.'] },
-    { id: 'tiberias', label: 'Tiberias', addr: '45 E 34th St, New York, NY', lat: 40.7477, lng: -73.9817, closes: '01:00',
+    { id: 'tiberias', label: 'Tiberias',
+      gain: 'Full menu, and open until 1 AM, so no rush. More of a restaurant than a pizza shop.', cap: 'Sample photo, not this restaurant',  addr: '45 E 34th St, New York, NY', lat: 40.7477, lng: -73.9817, closes: '01:00',
       wiki: ['Sushi', 'Pizza'],
       facts: ['Sit-down restaurant: wood-fired pizza, fish, a sushi bar, pasta and salads.', 'OK certified; Cholov Yisroel and Pas Yisroel; mashgiach the whole time.', 'Open noon to 1 AM; takes pickup orders until midnight. You can also eat there.'],
       links: [['Look it up', 'https://www.google.com/search?q=Tiberias+kosher+45+E+34th+St+New+York']] },
-    { id: 'viva', label: 'Viva La Dough', addr: '525 7th Ave, New York, NY', lat: 40.7536, lng: -73.9888, closes: '22:00', phone: '646-386-7240',
+    { id: 'viva', label: 'Viva La Dough',
+      gain: 'Café with croissant-dough pizza. On the west side, toward the tunnel.', cap: 'Sample photo, not this shop',  addr: '525 7th Ave, New York, NY', lat: 40.7536, lng: -73.9888, closes: '22:00', phone: '646-386-7240',
       wiki: ['Croissant'],
       facts: ['Fancy café: croissant-dough pizza, croffles, pastries, salads and coffee.', 'Cholov Yisroel and Yoshon. Check the certificate on the wall.', 'Open until 10 PM; Grubhub pickup orders until 9 PM. There\'s also one in Lakewood.'] },
-    { id: 'rosies', label: 'Rosie\'s Kosher Pizza', addr: '1385 Broadway, New York, NY', lat: 40.7529, lng: -73.9874, closes: '20:30',
+    { id: 'rosies', label: 'Rosie\'s Kosher Pizza',
+      gain: 'Classic pizza shop, but closes at 8:30: you\'d have to eat before Times Square.', cap: 'Sample photo, not this shop',  addr: '1385 Broadway, New York, NY', lat: 40.7529, lng: -73.9874, closes: '20:30',
       wiki: ['Pizza'],
       facts: ['Classic pizza shop by Times Square.', 'Cholov Yisroel, under the OK and the cRc.', 'Closes 8:30 PM Monday: only works if you eat before Times Square.'] },
     { id: 'none', label: 'Brought from home', none: true,
+      gain: 'Most time at the hotel. No pickup stop, but cold food.', cap: 'Lakewood', 
       wiki: ['Lakewood_Township,_New_Jersey'],
       facts: ['Bring dinner from a Lakewood place you trust in a cooler bag and put it in the hotel fridge.', 'Skips this stop: about 15–20 minutes more at the hotel.'] }] },
   { id: 'back', name: 'Back at the hotel: eat and relax', dur: 0, on: true, hotel: true, end: true, opts: [
     { id: 'hotel', label: 'Hotel', addr: 'Hoboken, NJ', ...HOBOKEN,
-      wiki: ['Hoboken,_New_Jersey'],
+      wiki: ['W_Hoboken'],
       facts: ['Optional 5-minute stop on the way: the skyline from Boulevard East, Weehawken.', 'Pier A Park is a short walk if you want the lit-up skyline.'] }] },
 ];
 
@@ -110,15 +121,18 @@ const COLORS = { travel: '#5cc8ff', stop: '#ff4d5e', hotel: '#4ade80' };
 // ---------- State ----------
 const KEY = 'outing-v1';
 const fresh = () => ({
-  start: '15:30', leaveHotel: '00:00', hotelName: '', hotelAddr: '', mode: 'uber',
+  start: '15:30', leaveHotel: '00:00', hotelName: 'W Hoboken', hotelAddr: '225 River St, Hoboken, NJ 07030', mode: 'uber',
   stops: STOPS.map(s => ({ id: s.id, on: s.on, dur: s.dur, choice: s.opts[0].id })),
-  legs: {}, act: {}, checks: {}, gps: false,
+  legs: {}, act: {}, checks: {}, gps2: true,
 });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = fresh(); }
 // keep saved order but make sure every stop exists
 for (const s of STOPS) if (!S.stops.find(x => x.id === s.id)) S.stops.splice(S.stops.length - 1, 0, { id: s.id, on: s.on, dur: s.dur, choice: s.opts[0].id });
 S.stops = S.stops.filter(x => STOPS.find(s => s.id === x.id));
+if (!S.hotelName) S.hotelName = 'W Hoboken';
+if (!S.hotelAddr) S.hotelAddr = '225 River St, Hoboken, NJ 07030';
+if (S.gps2 === undefined) S.gps2 = true;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 
 const def = id => STOPS.find(s => s.id === id);
@@ -136,13 +150,18 @@ function miles(a, b) {
 const nj = p => p.lng < -74.015;
 const cross = (a, b) => nj(a) !== nj(b);
 const walkMin = (a, b) => Math.max(2, Math.round(miles(a, b) * 1.3 * 20));
-function driveMin(a, b) {
-  const d = miles(a, b) * 1.35;
-  if (d > 15) return Math.round(d / 45 * 60 + 10);
-  if (cross(a, b)) return Math.round(20 + d * 4);
-  return Math.round(4 + d * 6);
+// Typical traffic for a December weekday by hour: rush 3-7 PM, busy until 9, lighter late.
+function traffic(when) {
+  const h = new Date(when).getHours();
+  return h >= 15 && h < 19 ? [1.25, 'rush hour'] : h >= 19 && h < 21 ? [1.1, 'busy evening'] : h >= 21 || h < 6 ? [0.9, 'light late-night'] : [1, 'normal'];
 }
-function estimate(a, b, mode, moving) {
+function driveMin(a, b, when) {
+  const d = miles(a, b) * 1.35, f = traffic(when ?? Date.now())[0];
+  if (d > 15) return Math.round((d / 50 * 60 + 8) * (1 + (f - 1) * 0.8));
+  if (cross(a, b)) return Math.round((16 + d * 4) * f);
+  return Math.round((3 + d * 6) * f);
+}
+function estimate(a, b, mode, moving, when) {
   const d = miles(a, b);
   if (mode === 'auto') mode = d < 0.75 && !cross(a, b) ? 'walk' : S.mode;
   if (mode === 'walk') return { min: walkMin(a, b), mode, how: 'walk' };
@@ -154,11 +173,11 @@ function estimate(a, b, mode, moving) {
     if (d < 1.2) return { min: walkMin(a, b), mode: 'walk', how: 'walk' };
     mode = 'uber';
   }
-  let m = driveMin(a, b);
+  let m = driveMin(a, b, when);
   if (mode === 'uber' && !moving) m += 6;
   if (mode === 'driver' && !moving) m += 2;
   if (mode === 'car') { if (!nj(b)) m += 8; if (!nj(a) && !moving) m += 8; }
-  return { min: m, mode, how: { uber: 'Uber', car: 'our car', driver: 'driver' }[mode] };
+  return { min: m, mode, how: { uber: 'Uber', car: 'our car', driver: 'driver' }[mode], traffic: traffic(when ?? Date.now())[1] };
 }
 
 // ---------- Schedule ----------
@@ -166,6 +185,7 @@ let GPS = null; // {lat,lng,acc,t}
 function plan() {
   const now = Date.now(), rows = [];
   const home = S.stops.find(s => s.id === 'home');
+  let gpsUsed = null, walk = 0;
   let t = S.act.home?.dep ?? at(S.start), prev = optOf(home), prevActual = !!S.act.home?.dep, liveSet = false;
   rows.push({ st: home, d: def('home'), o: prev, arr: null, dep: t });
   for (const st of S.stops) {
@@ -175,7 +195,7 @@ function plan() {
     const a = S.act[st.id] || {};
     const firstLeg = prev === optOf(home);
     const lmode = firstLeg ? 'car' : (S.legs[st.id]?.mode || 'auto');
-    const est = estimate(prev, o, lmode);
+    const est = estimate(prev, o, lmode, false, t);
     const legMin = S.legs[st.id]?.min ?? est.min;
     let arr;
     if (a.arr) arr = a.arr;
@@ -183,7 +203,7 @@ function plan() {
       arr = t + legMin * MIN;
       if (prevActual && !liveSet) {
         liveSet = true;
-        if (GPS && S.gps && now - GPS.t < 5 * MIN) arr = now + estimate(GPS, o, est.mode, true).min * MIN;
+        if (GPS && S.gps2 && now - GPS.t < 10 * MIN) { arr = now + estimate(GPS, o, est.mode, true, now).min * MIN; gpsUsed = st.id; }
         arr = Math.max(arr, now);
       }
     }
@@ -191,6 +211,7 @@ function plan() {
     if (d.end) dep = a.dep ?? Math.max(at(S.leaveHotel, true), arr);
     else if (a.dep) dep = a.dep;
     else { dep = arr + st.dur * MIN; if (a.arr && now > dep) dep = now; }
+    if (est.mode === 'walk') walk += legMin;
     rows.push({ st, d, o, leg: { ...est, min: legMin, auto: S.legs[st.id]?.min == null, firstLeg }, arr, dep });
     prevActual = !!a.dep;
     if (a.arr && !a.dep) liveSet = true;
@@ -198,7 +219,7 @@ function plan() {
   }
   const last = rows.filter(r => !r.skip).at(-1);
   const homeArr = last.dep + 70 * MIN;
-  return { rows, homeArr };
+  return { rows, homeArr, walk, gpsUsed, back: rows.find(r => r.d.end && !r.skip) };
 }
 
 // ---------- Formatting ----------
@@ -222,14 +243,15 @@ const pending = {};
 const W = 'https://commons.wikimedia.org/wiki/File:';
 const LOCAL = {
   'Lakewood_Township,_New_Jersey': ['lakewood.jpg', W + 'The_old_Beis_Madrash_Building_of_BMG.jpg'],
-  'Hoboken,_New_Jersey': ['hoboken.jpg', W + 'Hoboken_November_2021_010.jpg'],
-  'Pier_A_Park': ['skyline.jpg', W + 'Midtown_Manhattan_from_Weehawken_September_2021_HDR.jpg'],
+  'W_Hoboken': ['w-hoboken.jpg', W + 'W_Hoboken_(55191650525).jpg'],
+  'Pier_A_Park': ['pier-a.jpg', W + 'Hoboken_Pier_A_Park.jpg'],
   'Hudson_Yards_(development)': ['hudson-yards-shops.jpg', W + 'The_Shops_%26_Restaurants_at_Hudson_Yards_-_2026_(55380944758).jpg'],
   'Louis_Vuitton': ['fifth-ave.jpg', W + 'Photograph_of_Fifth_Avenue_from_the_Metropolitan%E2%80%94New_York_City.jpg'],
-  'Edge_(Hudson_Yards)': ['edge.jpg', W + 'Hudson_Yards_from_Hudson_Commons_(95131p)_(30_Hudson_Yards).jpg'],
-  'Top_of_the_Rock': ['top-of-the-rock.jpg', W + 'GE_Building_by_David_Shankbone.JPG'],
-  'One_Vanderbilt': ['grand-central.jpg', W + 'Image-Grand_central_Station_Outside_Night_2.jpg'],
-  'Empire_State_Building': ['empire-state.jpg', W + 'Empire_State_Building_(aerial_view).jpg'],
+  'Edge_(Hudson_Yards)': ['edge-deck.jpg', W + 'Edge_NYC_observation_deck_at_30_Hudson_Yards.jpg'],
+  'Top_of_the_Rock': ['totr-view.jpg', W + 'NYC_-_Top_of_the_Rock_-_view_of_Midtown_South_Central_%E2%80%93_Empire_State_Buildung_-_panoramio_(1).jpg'],
+  'One_Vanderbilt': ['summit.jpg', W + 'SUMMIT_One_Vanderbilt_-_Affinity_-_NYC.jpg'],
+  'Empire_State_Building': ['esb-deck.jpg', W + 'EmpireStateBuilding202086thFloorExteriorEastSideTourists.jpg'],
+  'Saks_snowflakes': ['saks-snowflakes.jpg', W + '2005-12-22_-_US_-_New_York_-_City_of_New_York_-_Rockefeller_Center_-_Snowflakes_-_Black_a_(4888532410).jpg'],
   'Rockefeller_Center_Christmas_Tree': ['tree.jpg', W + 'Rockefeller_Christmas_Tree.jpg'],
   'Times_Square': ['times-square.jpg', W + 'New_york_times_square-terabass.jpg'],
   'New_York–style_pizza': ['pizza.jpg', W + 'Pizza-3007395.jpg'],
@@ -291,13 +313,13 @@ function renderStops(P) {
   P.rows.forEach((r, i) => {
     const d = r.d, st = r.st, o = r.o, a = S.act[st.id] || {};
     const legHTML = (!r.skip && r.leg) ? `<li class="leg" aria-label="Travel">
-      <span><b>${dur(r.leg.min)}</b> by ${esc(r.leg.how)}</span>
+      <span><b>${dur(r.leg.min)}</b> by ${esc(r.leg.how)}${r.leg.traffic && r.leg.mode !== 'walk' ? ` <small>(${esc(r.leg.traffic)} traffic)</small>` : ''}</span>
       ${r.leg.firstLeg ? '<span>(drive from Lakewood)</span>' : `<select data-legmode="${st.id}" aria-label="How to get there">${LEGMODES.map(([v, l]) => `<option value="${v}" ${(S.legs[st.id]?.mode || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`}
       <input type="number" inputmode="numeric" min="0" max="300" data-legmin="${st.id}" value="${r.leg.auto ? '' : r.leg.min}" placeholder="${r.leg.min}" aria-label="Minutes to get there">
       <span>min</span>
       <a href="${esc(mapsDir(prevPlace(P, i), o, r.leg.mode))}" target="_blank" rel="noopener">Live traffic ›</a>
     </li>` : '';
-    const choices = d.opts.length > 1 ? `<div class="chips" role="group" aria-label="Options">${d.opts.map(x => `<button data-choose="${st.id}" data-opt="${x.id}" aria-pressed="${x.id === o.id}">${esc(x.label)}</button>`).join('')}</div>` : '';
+    const choices = d.opts.length > 1 ? `<p class="cmpH">Choose one: what each option gains or loses versus your pick</p>${renderCompare(st)}` : '';
     const isHome = st.id === 'home';
     const timeTxt = r.skip ? (o.none ? 'Skipped: brought from home' : 'Turned off') :
       isHome ? `Leave ${fmt(r.dep)}` : d.end ? `${fmt(r.arr)} → ${fmt(r.dep)}` : `${fmt(r.arr)} → ${fmt(r.dep)}`;
@@ -322,7 +344,7 @@ function renderStops(P) {
     const cls = ['stop', !st.on ? 'off' : '', cur && cur.st.id === st.id ? 'cur' : '', a.dep ? 'done' : ''].join(' ');
     const canEdit = !isHome && !d.end;
     html += legHTML + `<li class="${cls}" id="s-${st.id}">
-      <a class="pic" data-wiki="${esc(o.wiki.join('|'))}" target="_blank" rel="noopener" aria-label="Photo source"><img alt="${esc(o.label)}"><span class="time">${esc(timeTxt)}</span></a>
+      <a class="pic" data-wiki="${esc(o.wiki.join('|'))}" target="_blank" rel="noopener" aria-label="Photo source"><img alt="${esc(o.label)}"><span class="time">${esc(timeTxt)}</span>${o.cap ? `<span class="cap">${esc(o.cap)}</span>` : ''}</a>
       <div class="body">
         <div class="head"><div><h3>${esc(titleOf(r))}${d.opts.length > 1 && !o.none ? ': ' + esc(o.label) : ''}</h3><p class="t">${esc(sub)}</p></div></div>
         ${choices}
@@ -340,6 +362,28 @@ function renderStops(P) {
   });
   $('stops').innerHTML = html;
   fillPhotos($('stops'));
+}
+function compare(st) {
+  const d = def(st.id), keep = st.choice, base = plan();
+  const res = d.opts.map(x => {
+    st.choice = x.id; const P = plan(), r = P.rows.find(q => q.st.id === st.id);
+    return { x, back: P.back?.arr, walk: P.walk, bad: P.rows.flatMap(tagsFor).filter(t => t[0] === 'bad').length, here: r };
+  });
+  st.choice = keep;
+  const cur = res.find(q => q.x.id === keep);
+  return res.map(q => ({ ...q, dBack: Math.round((q.back - cur.back) / MIN), dWalk: Math.round(q.walk - cur.walk), cur: q.x.id === keep }));
+}
+function deltaText(q) {
+  if (q.cur) return 'Your pick';
+  const out = [];
+  out.push(q.dBack === 0 ? 'same time back at the hotel' : q.dBack > 0 ? `${q.dBack} min less at the hotel` : `${-q.dBack} min more at the hotel`);
+  if (q.dWalk) out.push(q.dWalk > 0 ? `${q.dWalk} min more walking` : `${-q.dWalk} min less walking`);
+  return out.join(' · ');
+}
+function renderCompare(st) {
+  return `<ul class="cmp">${compare(st).map(q => `<li class="${q.cur ? 'cur' : q.dBack < 0 ? 'win' : q.dBack > 0 ? 'lose' : ''}">
+    <button data-choose="${st.id}" data-opt="${q.x.id}" aria-pressed="${q.cur}">${esc(q.x.label)}</button>
+    <div><b>${esc(deltaText(q))}</b>${q.bad && !q.cur ? ' · <span class="tag bad">closes before you get there</span>' : ''}<br><span>${esc(q.x.gain || '')}</span></div></li>`).join('')}</ul>`;
 }
 function prevPlace(P, i) { for (let j = i - 1; j >= 0; j--) if (!P.rows[j].skip) return P.rows[j].o; return null; }
 
@@ -360,11 +404,12 @@ function renderNow(P) {
       lab = late ? 'You should have left' : 'Leave Lakewood in';
       big = late ? '+' + clock(-ms) : clock(ms);
       what = `Leave by ${fmt(r.dep)} · first stop ${fmt(P.rows.find(x => x.st.id === 'hotel').arr)}`;
+      if (GPS && S.gps2) { const h = P.rows.find(x => x.st.id === 'hotel'); sub = `From where you are now: about ${dur(estimate(GPS, h.o, 'car', true, now).min)} to the hotel`; }
       btns = `<button class="btn go" data-left="home">We're leaving now</button>`;
     } else if (!a.arr) {
       lab = `On the way to`; what = name;
       big = clock(r.arr - now);
-      sub = `ETA ${fmt(r.arr)}${GPS && S.gps ? ' · ' + miles(GPS, r.o).toFixed(1) + ' mi away' : ''}`;
+      sub = `ETA ${fmt(r.arr)}${GPS && S.gps2 ? ' · ' + miles(GPS, r.o).toFixed(1) + ' mi away' : ''}${P.gpsUsed === r.st.id ? ' · from your live location' : ' · estimated'}`;
       btns = `<button class="btn go" data-arr="${r.st.id}">We're here</button><a class="btn" href="${esc(mapsDir(null, r.o, r.leg?.mode))}" target="_blank" rel="noopener">Directions</a>`;
     } else {
       const ms = r.dep - now; late = ms <= 0 && !r.d.end;
@@ -401,12 +446,16 @@ function renderSummary(P) {
 function renderStatic() {
   $('modes').innerHTML = MODES.map(([v, l]) => `<button role="radio" data-mode="${v}" aria-checked="${S.mode === v}">${l}</button>`).join('');
   $('modeNote').textContent = MODES.find(m => m[0] === S.mode)[2];
+  const keep = S.mode, cur = plan().back?.arr;
+  $('modeCmp').innerHTML = MODES.map(([v, l]) => { S.mode = v; const b = plan().back?.arr; const dd = Math.round((b - cur) / MIN);
+    return `<li><b>${esc(l)}</b>: back at the hotel ${fmt(b)}${v === keep ? ' (your pick)' : dd ? ` (${dd > 0 ? dd + ' min later' : -dd + ' min sooner'})` : ' (same)'}</li>`; }).join('');
+  S.mode = keep;
   $('checks').innerHTML = CHECKS.map(([id, t, n]) => `<li class="${S.checks[id] ? 'done' : ''}"><input type="checkbox" id="c-${id}" data-check="${id}" ${S.checks[id] ? 'checked' : ''}><label for="c-${id}">${esc(t)}<small>${esc(n)}</small></label></li>`).join('');
   $('waysList').innerHTML = WAYS.map(([id, t, safe, ease, n]) => `<article class="${S.mode === id ? 'pick' : ''}"><h3>${esc(t)}${S.mode === id ? ' · your pick' : ''}</h3>
     <p>Safety</p><div class="meter"><i style="width:${safe * 20}%"></i></div><p>Ease</p><div class="meter"><i style="width:${ease * 20}%;background:var(--sky)"></i></div><p>${esc(n)}</p>
     ${MODES.find(m => m[0] === id) && S.mode !== id ? `<button class="btn" data-mode="${id}">Switch the plan to this</button>` : ''}</article>`).join('');
   for (const k of ['start', 'leaveHotel', 'hotelName', 'hotelAddr']) if (document.activeElement !== $(k)) $(k).value = S[k];
-  $('gpsBtn').textContent = S.gps ? 'Stop using my location' : 'Use my location';
+  $('gpsBtn').textContent = S.gps2 ? 'Stop using my location' : 'Use my location';
 }
 
 function render() {
@@ -467,15 +516,15 @@ function startGPS() {
 }
 let nearAsked = null;
 function toggleGPS() {
-  S.gps = !S.gps;
-  if (S.gps) startGPS(); else { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; GPS = null; $('gpsMsg').textContent = ''; }
+  S.gps2 = !S.gps2;
+  if (S.gps2 && 'geolocation' in navigator) startGPS(); else { if (watch != null) navigator.geolocation.clearWatch(watch); watch = null; GPS = null; $('gpsMsg').textContent = ''; }
   commit();
 }
 
 // ---------- Boot ----------
 render();
 photo(['Times_Square']).then(v => { if (!v) return; const i = $('heroImg'); i.onload = () => i.classList.add('on'); i.src = v.big; i.onerror = () => { i.src = v.small; }; });
-if (S.gps) startGPS();
+if (S.gps2) startGPS();
 setInterval(() => renderNow(plan()), 1000);
 setInterval(() => { if (!document.activeElement?.matches('input,select')) render(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
