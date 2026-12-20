@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shragy &amp; Oscar's Outing</title>
+<meta name="description" content="Live itinerary for a Monday night in Hoboken and Midtown Manhattan: Louis Vuitton, an observation deck, the Saks light show, Times Square and kosher dinner.">
+<meta name="theme-color" content="#0c0f1a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="hero">
+  <img id="heroImg" alt="">
+  <div class="shade"></div>
+  <div class="heroIn">
+    <p class="date">Monday, December 21 · Hoboken + NYC</p>
+    <h1>Shragy &amp; Oscar's Outing</h1>
+    <section id="now" aria-live="polite"></section>
+  </div>
+</header>
+
+<nav class="tabs scroll">
+  <a href="#plan">Plan</a><a href="#setup">Settings</a><a href="#todo">Book today</a><a href="#ways">Getting around</a><a href="#notes">Good to know</a>
+</nav>
+
+<main>
+  <section id="summary"></section>
+
+  <section id="plan">
+    <h2>The night, stop by stop</h2>
+    <p class="hint">Times update by themselves. Tap <b>We're here</b> and <b>Leaving now</b> as you go, and every time after that moves. Change any stop's minutes, pick a different option, or turn a stop off.</p>
+    <ol id="stops"></ol>
+  </section>
+
+  <section id="setup">
+    <h2>Settings</h2>
+    <div class="grid">
+      <label>Leave Lakewood at<input id="start" type="time" value="15:30"></label>
+      <label>Leave the hotel for home at<input id="leaveHotel" type="time" value="00:00"></label>
+      <label>Hotel name<input id="hotelName" type="text" placeholder="e.g. the W Hoboken"></label>
+      <label>Hotel address (for map links)<input id="hotelAddr" type="text" placeholder="Street address, Hoboken NJ"></label>
+    </div>
+    <h3>How we're getting around in the city</h3>
+    <div id="modes" class="seg" role="radiogroup"></div>
+    <p class="hint" id="modeNote"></p>
+    <h3>Live location</h3>
+    <p class="hint">Turn this on and the page shows how far you are from the next stop and moves the ETA to match. It stays on this phone only.</p>
+    <button id="gpsBtn" class="btn">Use my location</button>
+    <p id="gpsMsg" class="hint"></p>
+    <h3>Start over</h3>
+    <button id="resetLive" class="btn ghost">Clear "we're here" taps</button>
+    <button id="resetAll" class="btn ghost">Reset everything to the original plan</button>
+    <p class="hint">Everything saves on this phone. Oscar's phone keeps its own copy.</p>
+  </section>
+
+  <section id="todo">
+    <h2>Book before you go</h2>
+    <ul id="checks" class="checks"></ul>
+  </section>
+
+  <section id="ways">
+    <h2>Getting around</h2>
+    <div id="waysList" class="cards2"></div>
+  </section>
+
+  <section id="notes">
+    <h2>Good to know</h2>
+    <div class="cards2">
+      <article><h3>Weather</h3><p>Clear, with lows in the mid-30s. It's windy on the pier and on the open-air deck, so bring warm coats and hats.</p></article>
+      <article><h3>Sunset</h3><p>4:32 PM, and the sky stays lit until about 5:03. If you're in Hoboken by 4:30, turn on the Pier A stop. If not, the skyline is lit up all night anyway.</p></article>
+      <article><h3>Eat lunch first</h3><p>Dinner will be around 9:30–10 PM. Have a real lunch before you leave Lakewood.</p></article>
+      <article><h3>Kosher check</h3><p>Look at the certificate at the counter wherever you buy food. A mashgiach can close a shop early, so call before you walk over.</p></article>
+      <article><h3>The LV bag</h3><p>Keep it on you or in the trunk, never on a car seat. Keep phones in your pockets near train doors.</p></article>
+      <article><h3>Live traffic</h3><p>Check Waze or Google Maps right before each drive. Tunnel alerts are at <a href="https://paalerts.com">paalerts.com</a>, and PATH status is in the RidePATH app.</p></article>
+    </div>
+    <p class="credit">Photos load from Wikipedia and Wikimedia Commons; tap a photo to see its source. Hours were checked the day before. Call ahead to confirm.</p>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
