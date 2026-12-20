@@ -23,7 +23,7 @@
 </header>
 
 <nav class="tabs scroll">
-  <a href="#plan">Plan</a><a href="#setup">Settings</a><a href="#todo">Book today</a><a href="#ways">Getting around</a><a href="#notes">Good to know</a>
+  <a href="#plan">Plan</a><a href="#todo">Checklist</a><a href="#setup">Settings</a><a href="#ways">Travel times</a><a href="#notes">Good to know</a>
 </nav>
 
 <main>
@@ -31,58 +31,77 @@
 
   <section id="plan">
     <h2>The night, stop by stop</h2>
-    <p class="hint">Times update by themselves. Tap <b>We're here</b> and <b>Leaving now</b> as you go, and every time after that moves. Change any stop's minutes, pick a different option, or turn a stop off.</p>
+    <p class="hint">Top of the Rock is fixed at 7:30 (entrance by 7:15). Everything else bends around it. Tap <b>Leaving home</b> to start the day, then <b>We're here</b> and <b>Leaving now</b> as you go. The page tracks your location and live traffic and rebuilds the rest of the night.</p>
+    <div id="orderBox"></div>
     <ol id="stops"></ol>
+  </section>
+
+  <section id="todo">
+    <h2>Checklist</h2>
+    <ul id="checks" class="checks"></ul>
   </section>
 
   <section id="setup">
     <h2>Settings</h2>
     <div class="grid">
-      <label>Leave Lakewood at<input id="start" type="time" value="15:30"></label>
-      <label>Top of the Rock ticket (locked)<input id="ticket" type="time" value="19:00"></label>
-      <label>Leave the hotel for home at<input id="leaveHotel" type="time" value="00:00"></label>
-      <label>Hotel name<input id="hotelName" type="text" placeholder="W Hoboken"></label>
-      <label>Hotel address (for map links)<input id="hotelAddr" type="text" placeholder="Street address, Hoboken NJ"></label>
+      <label>Planned time to leave Lakewood<input id="start" type="time" value="15:30"></label>
+      <label>Hotel<input id="hotelName" type="text" placeholder="W Hoboken"></label>
     </div>
-    <h3>How we're getting around in the city</h3>
-    <div id="modes" class="seg" role="radiogroup"></div>
-    <p class="hint" id="modeNote"></p>
-    <ul id="modeCmp" class="facts"></ul>
+    <h3>Live traffic</h3>
+    <p id="keyStatus" class="hint"></p>
+    <div class="grid">
+      <label>Mapbox token (starts with pk.) or Google API key (starts with AIza)<input id="trafficKey" type="text" autocomplete="off" spellcheck="false" placeholder="Paste the key here"></label>
+    </div>
+    <p><button id="keySave" class="btn go">Save and test</button> <button id="keyClear" class="btn ghost">Remove key</button></p>
+    <details class="how"><summary>How to get a key and lock it to this site</summary>
+      <p><b>Mapbox (easiest):</b></p>
+      <ol>
+        <li>Sign up at <a href="https://account.mapbox.com/auth/signup/">mapbox.com</a>. The free tier is 100,000 traffic lookups a month, far more than you need.</li>
+        <li>Go to <a href="https://account.mapbox.com/access-tokens/">Access tokens</a> and tap <b>Create a token</b>. Leave the default public scopes.</li>
+        <li>Under <b>URL restrictions</b>, add <code>https://shragydrillick-cmd.github.io/tryagain/outing/</code>. Now the token only works on this site.</li>
+        <li>Copy the token (it starts with <code>pk.</code>) and paste it above.</li>
+      </ol>
+      <p><b>Google Maps (Routes API), instead:</b></p>
+      <ol>
+        <li>In <a href="https://console.cloud.google.com/">Google Cloud console</a>, create a project and turn on billing (there's a monthly free credit).</li>
+        <li>Enable the <b>Routes API</b>.</li>
+        <li>Under Credentials, create an <b>API key</b>. Set Application restrictions to <b>Websites</b> and add <code>https://shragydrillick-cmd.github.io/*</code>. Set API restrictions to <b>Routes API</b> only.</li>
+        <li>Paste the key (starts with <code>AIza</code>) above.</li>
+      </ol>
+      <p>The key saves on this device. Paste it on both phones, or send it to Claude to build into the site for everyone.</p>
+    </details>
     <h3>Live location</h3>
-    <p class="hint">Location is on by default. Once you tap "We're leaving", the ETA to the next stop is worked out from where your phone actually is, using typical traffic for that hour. Tap "Live traffic" on any trip to see real traffic in Google Maps. Your location stays on this phone. On a laptop you can ignore this.</p>
+    <p class="hint">On by default. Once you've left home, the ETA to the next stop comes from where your phone actually is. It stays on this phone. On a laptop you can ignore it.</p>
     <button id="gpsBtn" class="btn">Use my location</button>
     <p id="gpsMsg" class="hint"></p>
     <h3>Start over</h3>
     <button id="resetLive" class="btn ghost">Clear "we're here" taps</button>
     <button id="resetAll" class="btn ghost">Reset everything to the original plan</button>
-    <p class="hint">Everything saves on this phone. Oscar's phone keeps its own copy.</p>
-  </section>
-
-  <section id="todo">
-    <h2>Book before you go</h2>
-    <ul id="checks" class="checks"></ul>
+    <p class="hint">Everything saves on this device. Oscar's phone keeps its own copy.</p>
   </section>
 
   <section id="ways">
-    <h2>Getting around</h2>
-    <div id="waysList" class="cards2"></div>
+    <h2>Backup travel times</h2>
+    <p class="hint">Used when there's no live traffic or no signal. Edit any trip's minutes on its line in the plan.</p>
+    <div class="scroll"><table id="waysTable" class="stack"></table></div>
   </section>
 
   <section id="notes">
     <h2>Good to know</h2>
     <div class="cards2">
       <article><h3>Weather</h3><p>Clear, with lows in the mid-30s. It's windy on the pier and on the open-air deck, so bring warm coats and hats.</p></article>
-      <article><h3>Sunset</h3><p>4:32 PM, and the sky stays lit until about 5:03. If you're in Hoboken by 4:30, turn on the Pier A stop. If not, the skyline is lit up all night anyway.</p></article>
-      <article><h3>Eat lunch first</h3><p>Dinner will be around 9:30–10 PM. Have a real lunch before you leave Lakewood.</p></article>
+      <article><h3>Sunset</h3><p>4:31 PM. If you'll reach the hotel by 4:20, the page suggests walking to Pier A first (about 20 min). If not, the skyline is lit up all night anyway.</p></article>
+      <article><h3>Eat lunch first</h3><p>Dinner will be around 9:40 PM. Have a real lunch before you leave Lakewood.</p></article>
       <article><h3>Kosher check</h3><p>Look at the certificate at the counter wherever you buy food. A mashgiach can close a shop early, so call before you walk over.</p></article>
       <article><h3>The LV bag</h3><p>Keep it on you or in the trunk, never on a car seat. Keep phones in your pockets near train doors.</p></article>
-      <article><h3>Live traffic</h3><p>Check Waze or Google Maps right before each drive. Tunnel alerts are at <a href="https://paalerts.com">paalerts.com</a>, and PATH status is in the RidePATH app.</p></article>
+      <article><h3>Tunnel alerts</h3><p>Lincoln and Holland Tunnel alerts are at <a href="https://paalerts.com">paalerts.com</a>. Each trip in the plan also has a Google Maps link with live traffic.</p></article>
     </div>
     <p class="credit">Photos load from Wikipedia and Wikimedia Commons; tap a photo to see its source. Hours were checked the day before. Call ahead to confirm.</p>
   </section>
 </main>
 
 <div id="toast" role="status"></div>
+<script src="config.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
